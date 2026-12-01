@@ -23,9 +23,9 @@ from threading import Thread, Lock, Event
 from unittest.mock import patch
 
 from jupyter_core.paths import jupyter_runtime_dir
-from ipython_genutils.py3compat import bytes_to_str, which
+from shutil import which
 from nbclassic._sysinfo import get_sys_info
-from ipython_genutils.tempdir import TemporaryDirectory
+from tempfile import TemporaryDirectory
 
 from subprocess import TimeoutExpired
 def popen_wait(p, timeout):
@@ -59,7 +59,7 @@ class StreamCapturer(Thread):
             with self.buffer_lock:
                 self.buffer.write(chunk)
             if self.echo:
-                sys.stdout.write(bytes_to_str(chunk))
+                sys.stdout.write(chunk.decode(sys.stdout.encoding or "utf-8", "replace"))
 
         os.close(self.readfd)
         os.close(self.writefd)
@@ -272,7 +272,7 @@ class JSController(TestController):
         # If this is a SlimerJS controller, check the captured stdout for
         # errors.  Otherwise, just return the return code.
         if self.engine == 'slimerjs':
-            stdout = bytes_to_str(self.stdout)
+            stdout = self.stdout.decode(sys.stdout.encoding or "utf-8", "replace")
             if ret != 0:
                 # This could still happen e.g. if it's stopped by SIGINT
                 return ret
@@ -536,7 +536,7 @@ def run_jstestall(options):
                 print(justify('Test group: ' + controller.section, res_string))
                 if res:
                     controller.print_extra_info()
-                    print(bytes_to_str(controller.stdout))
+                    print(controller.stdout.decode(sys.stdout.encoding or "utf-8", "replace"))
                     failed.append(controller)
                     if res == -signal.SIGINT:
                         print("Interrupted")
