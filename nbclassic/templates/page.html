@@ -159,8 +159,7 @@ dir="ltr">
     {% endif %}
   </div>
   <div id="header-container" class="container">
-  <div id="ipython_notebook" class="nav navbar-brand"><a href="
-    <div id="ipython_notebook" class="nav navbar-brand"><a href="{{default_url}}
+    <div id="ipython_notebook" class="nav navbar-brand"><a href="{{base_url}}{% if nbclassic_path() %}{{nbclassic_path().lstrip('/')}}/{% endif %}tree
     {%- if logged_in and token -%}?token={{token}}{%- endif -%}" title='{% trans %}dashboard{% endtrans %}'>
       {% block logo %}<img src='{{static_url("base/images/logo.png") }}' alt='Jupyter Notebook'/>{% endblock %}
   </a></div>
