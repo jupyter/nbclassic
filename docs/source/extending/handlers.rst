@@ -150,23 +150,28 @@ Here is a quick rundown of what you need to know to pass extra parameters to the
             ])
 
 
-All handler methods that require authentication _MUST_ be decorated with ``@tornado.web.authenticated``:
+All handler methods that require authentication *MUST* be decorated with ``@tornado.web.authenticated``:
+
+.. warning::
+
+  In NbClassic and Jupyter Server, ``@tornado.web.authenticated`` does not enforce authentication on handlers inheriting from ``notebook.base.handlers.IPythonHandler`` when classic ``notebook`` (< 7) is installed. In that configuration, endpoints remain accessible without credentials. Server extensions running on NbClassic must inherit from ``jupyter_server.base.handlers.JupyterHandler`` instead (see `Jupyter Server extension documentation <https://jupyter-server.readthedocs.io/en/latest/developers/extensions.html#adding-extension-endpoints>`__).
 
 
 .. code:: python
 
+    from jupyter_server.base.handlers import JupyterHandler
     from tornado import web
 
-    class HelloWorldHandler(IPythonHandler):
+    class HelloWorldHandler(JupyterHandler):
 
         ...
 
         @web.authenticated
-        def  get(self, *args, **kwargs):
+        def get(self, *args, **kwargs):
              ...
 
         @web.authenticated
-        def  post(self, *args, **kwargs):
+        def post(self, *args, **kwargs):
              ...
 
 
