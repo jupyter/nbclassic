@@ -60,7 +60,7 @@ def nbclassic_path():
         return "/nbclassic"
     return ""
 
-def _jupyter_server_extension_paths():
+def _jupyter_server_extension_points():
     # Locally import to avoid install errors.
     from .notebookapp import NotebookApp
 
@@ -71,3 +71,7 @@ def _jupyter_server_extension_paths():
             'name': 'jupyter-nbclassic'
         }
     ]
+
+
+def _jupyter_server_extension_paths():
+    return _jupyter_server_extension_points()
