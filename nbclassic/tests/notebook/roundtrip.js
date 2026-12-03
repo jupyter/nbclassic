@@ -107,7 +107,8 @@ casper.notebook_test(function () {
     });
 
     this.then(function() {
-        clear_and_execute(this, '%lsmagic');
+        clear_and_execute(this,
+            "from IPython.display import JSON; JSON({'a': 1})");
     });
 
     this.then(function () {
@@ -116,7 +117,7 @@ casper.notebook_test(function () {
 
     this.then(function() {
         clear_and_execute(this,
-            "x = %lsmagic\nfrom IPython.display import display; display(x)");
+            "from IPython.display import JSON, display; display(JSON({'a': 1}))");
     });
 
     this.then(function ( ) {
