@@ -257,9 +257,11 @@ define([
                 // make this value the starting point, so that we can only undo
                 // to this state, instead of a blank cell
                 this.code_mirror.clearHistory();
-                // TODO: This HTML needs to be treated as potentially dangerous
-                // user input and should be handled before set_rendered.
-                this.set_rendered(data.rendered || '');
+                // `rendered` is not an nbformat field and toJSON never emits
+                // it, so any value here is unsanitized HTML from a document
+                // the current user did not write. Clear the render area and
+                // let render() rebuild it from source via the sanitizer.
+                this.set_rendered('');
                 this.rendered = false;
                 this.render();
             }
