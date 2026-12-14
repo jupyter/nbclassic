@@ -758,9 +758,26 @@ define([
             CodeMirror.findModeByMIME(modename) ||
             {mode: modename, mime: modename};
 
+        // might want to use CodeMirror.modeURL here
+        var mode_path = ['codemirror/mode', info.mode, info.mode].join('/');
+
+        // The mode name can come from untrusted input (a markdown fenced code
+        // block's language, or metadata.language_info.codemirror_mode in an
+        // .ipynb), and is turned into a module path that gets loaded as a
+        // script. Refuse one that climbs out of the codemirror mode directory,
+        // so a crafted name cannot load an arbitrary script.
+        if (/(^|\/)\.\.(\/|$)/.test(mode_path)) {
+            var err = new Error("Invalid CodeMirror mode: " + modename);
+            if (errback) {
+                errback(err);
+            } else {
+                console.warn(err.message);
+            }
+            return;
+        }
+
         requirejs([
-                // might want to use CodeMirror.modeURL here
-                ['codemirror/mode', info.mode, info.mode].join('/'),
+                mode_path,
             ], function() {
               // return the original mode, as from a kernelspec on first load
               // or the mimetype, as for most highlighting
