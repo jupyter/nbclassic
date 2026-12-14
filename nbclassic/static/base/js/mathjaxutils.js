@@ -12,7 +12,38 @@ define([
     var init = function () {
         if (window.MathJax) {
             // MathJax loaded
+            // Cell source and text/latex output are notebook-supplied, and
+            // MathJax turns \href{url}{math} into a real anchor without
+            // looking at the protocol, so let its Safe extension filter the
+            // URL. Only the URL filter is switched on here: classes, ids and
+            // inline CSS already pass through the HTML sanitizer, so clamping
+            // them would change how valid notebooks render.
+            var extensions = (MathJax.Hub.config.extensions || []).slice();
+            if (extensions.indexOf('Safe.js') === -1) {
+                extensions.push('Safe.js');
+            }
             MathJax.Hub.Config({
+                extensions: extensions,
+                Safe: {
+                    allow: {
+                        URLs: 'safe',
+                        classes: 'all',
+                        cssIDs: 'all',
+                        styles: 'all',
+                        fontsize: 'all',
+                        require: 'all'
+                    },
+                    // the schemes the HTML sanitizer allows on <a href>
+                    safeProtocols: {
+                        http: true,
+                        https: true,
+                        ftp: true,
+                        mailto: true,
+                        tel: true,
+                        file: false,
+                        javascript: false
+                    }
+                },
                 tex2jax: {
                     inlineMath: [ ['$','$'], ["\\(","\\)"] ],
                     displayMath: [ ['$$','$$'], ["\\[","\\]"] ],
