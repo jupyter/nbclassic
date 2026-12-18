@@ -31,7 +31,18 @@ function load_json(clipboard) {
   if (pix === -1 || six === -1) {
     return null;
   }
-  return JSON.parse(s.slice(pix + jcbprefix.length, six));
+  var cells = JSON.parse(s.slice(pix + jcbprefix.length, six));
+  // Unlike the notebook's own copy buffer, the system clipboard can be filled
+  // by any page the user visited, so the payload does not get to say whether
+  // its outputs are trusted. Trust comes from the server's signature check.
+  if (Array.isArray(cells)) {
+    cells.forEach(function (cell) {
+      if (cell && cell.metadata && typeof cell.metadata === 'object') {
+        delete cell.metadata.trusted;
+      }
+    });
+  }
+  return cells;
 }
 
 function isProgrammaticCopy(event) {
